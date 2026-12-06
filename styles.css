@@ -17,3 +17,7 @@
 .details-content{overflow-y:auto}
 .task-row[role=button]:focus-visible{outline:1px solid var(--accent);outline-offset:-2px}
 @media(max-width:700px){.composer-options{gap:8px}.composer-options label{font-size:10px}.composer-options input[type=datetime-local]{width:150px}}
+
+/* Keep task details reachable on tablet and mobile after selecting any task. */
+@media(max-width:1050px){.details-panel.has-selection{display:block;position:fixed;z-index:8;top:0;right:0;bottom:0;width:min(340px,90vw);box-shadow:-10px 0 30px #0008;overflow:auto}.details-panel.has-selection .details-content{min-height:100%;height:auto}}
+@media(max-width:700px){.details-panel.has-selection{width:min(360px,94vw)}.details-panel.has-selection .details-content{padding:14px 16px}}
