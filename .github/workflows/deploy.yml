@@ -21,14 +21,31 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Prepare site directory
+        run: mkdir -p _site
+
+      # Fetch the public static app files directly. This avoids a checkout
+      # dependency on GitHub's repository object format.
+      - name: Download application files
+        run: |
+          set -euo pipefail
+          for file in index.html styles.css app.js; do
+            curl --fail --location --retry 3 \
+              "https://raw.githubusercontent.com/slayxx049/todo/main/$file" \
+              --output "_site/$file"
+          done
+          test -s _site/index.html
+          test -s _site/styles.css
+          test -s _site/app.js
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
+
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
+
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
