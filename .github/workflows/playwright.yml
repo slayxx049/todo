@@ -20,10 +20,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Check out test files
-        uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Download test files
+        run: |
+          mkdir -p tests
+          curl --fail --silent --show-error https://raw.githubusercontent.com/slayxx049/todo/main/playwright.config.js -o playwright.config.js
+          curl --fail --silent --show-error https://raw.githubusercontent.com/slayxx049/todo/main/tests/todo.spec.js -o tests/todo.spec.js
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
