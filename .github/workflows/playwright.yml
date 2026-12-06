@@ -1,0 +1,59 @@
+name: Browser tests (Playwright)
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Deploy To Do replica to GitHub Pages"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: todo-browser-tests
+  cancel-in-progress: true
+
+jobs:
+  browser-tests:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out test files
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Playwright
+        run: npm install --no-save @playwright/test
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Wait for the deployed site
+        run: |
+          for attempt in {1..12}; do
+            if curl --fail --silent --show-error https://slayxx049.github.io/todo/ -o /dev/null; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "The deployed GitHub Pages site did not become available."
+          exit 1
+
+      - name: Run browser tests
+        run: npx playwright test
+
+      - name: Upload failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure-evidence
+          path: |
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
